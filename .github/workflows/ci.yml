@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Use the standard Intel pool for native tests when hosted arm64 capacity
+        # is constrained. The signed DMG still includes both Apple architectures.
+        os: [windows-latest, macos-26-intel]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Identify build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(python -I -B -X utf8 scripts/verify-distribution.py fingerprint | tr -d '\r\n')"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          echo "LIZI_BUILD_SOURCE_SHA256=$digest" >> "$GITHUB_ENV"
+
+      - name: Check workspace targets
+        run: cargo check --workspace --all-targets --locked
+
+      - name: Run workspace tests
+        run: cargo test --workspace --locked --no-fail-fast
+
+      - name: Run browser module tests
+        run: node --test crates/lizi-web/tests/usage-history.test.cjs scripts/verify-engineering.cjs
+
+      - name: Build release CLI and launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = macOS ]; then
+            # Use the exact native slice that is subsequently packaged by lipo.
+            export MACOSX_DEPLOYMENT_TARGET=11.0
+            rustup target add aarch64-apple-darwin x86_64-apple-darwin
+            host="$(rustc -vV | sed -n 's/^host: //p')"
+            case "$host" in x86_64-apple-darwin|aarch64-apple-darwin) ;; *) exit 1 ;; esac
+            cargo build --release -p lizi-cli --bins --locked --target "$host"
+            echo "LIZI_TEST_CLI=target/$host/release/lizi" >> "$GITHUB_ENV"
+          else
+            cargo build --release -p lizi-cli --bins --locked
+            echo "LIZI_TEST_CLI=target/release/lizi.exe" >> "$GITHUB_ENV"
+          fi
+
+      - name: Exercise complex tasks with a local fixture model
+        shell: bash
+        run: |
+          set -eu
+          binary="$LIZI_TEST_CLI"
+          test -f "$binary"
+          python -I -B -X utf8 scripts/verify-completion.py --bin "$binary"
+          python -I -B -X utf8 scripts/verify-adaptive-effort.py --bin "$binary"
+          python -I -B -X utf8 scripts/verify-continuity.py --bin "$binary"
+          python -I -B -X utf8 scripts/verify-acceptance.py --bin "$binary"
+          python -I -B -X utf8 scripts/verify-delivery.py --bin "$binary"
+          python -I -B -X utf8 scripts/verify-restart.py --bin "$binary"
+          python -I -B -X utf8 scripts/verify-resume.py --bin "$binary"
+          python -I -B -X utf8 scripts/verify-sensible-checks.py --bin "$binary"
+          python -I -B -X utf8 scripts/verify-evals.py --self-test
+
+      - name: Verify delivery and reconnect in a real browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="$LIZI_TEST_CLI"
+          test -f "$binary"
+          npm install --ignore-scripts --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
+          npx --no-install playwright install chromium --only-shell
+          node scripts/verify-delivery-ui.cjs "$binary"
+          node scripts/verify-reconnect.cjs "$binary"
+
+      - name: Verify Windows launcher
+        if: runner.os == 'Windows'
+        run: python -I -B -X utf8 scripts/verify-launcher.py --bin target/release/lizi-studio.exe
+
+      - name: Build and verify Windows installer and portable distribution
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and
+              -not (Test-Path -LiteralPath 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe') -and
+              -not (Test-Path -LiteralPath 'C:\Program Files\Inno Setup 6\ISCC.exe')) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item -LiteralPath target/release/lizi.exe,target/release/lizi-studio.exe -Destination dist
+          ./scripts/package-windows.ps1 -SkipBuild -RequireInstaller
+
+      - name: Build, sign and mount the universal macOS application
+        if: runner.os == 'macOS'
+        run: bash scripts/package-macos.sh --universal --skip-tests
+
+      - name: Save verified packages for this commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lizi-Studio-${{ runner.os }}-${{ github.sha }}
+          path: dist/release/*
+          retention-days: 14
+          if-no-files-found: error

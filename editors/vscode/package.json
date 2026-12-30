@@ -1,0 +1,42 @@
+{
+  "name": "lizi-business-engineering",
+  "displayName": "栗子企业工程助手",
+  "description": "在 VS Code 中连接本机栗子工作台，查询项目符号、语言服务、选区草稿和差异。",
+  "version": "3.0.0",
+  "publisher": "lizi-harness",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other", "Programming Languages"],
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": { "supported": false } },
+  "activationEvents": [],
+  "contributes": {
+    "configuration": {
+      "title": "栗子企业工程助手",
+      "properties": {
+        "liziBusiness.studioUrl": { "type": "string", "default": "http://127.0.0.1:7960", "scope": "application", "description": "已启动的本机栗子工作台 URL，仅允许 HTTP 回环地址。" }
+      }
+    },
+    "commands": [
+      {"command":"liziBusiness.connect","title":"栗子：核对本机工作台连接"},
+      {"command":"liziBusiness.symbolSearch","title":"栗子：搜索项目索引"},
+      {"command":"liziBusiness.definition","title":"栗子：语言服务定义跳转"},
+      {"command":"liziBusiness.references","title":"栗子：语言服务引用查询"},
+      {"command":"liziBusiness.symbols","title":"栗子：语言服务文档符号"},
+      {"command":"liziBusiness.diagnostics","title":"栗子：语言服务诊断"},
+      {"command":"liziBusiness.completion","title":"栗子：语言服务补全"},
+      {"command":"liziBusiness.renamePreview","title":"栗子：语言服务重命名预览"},
+      {"command":"liziBusiness.selectionDraft","title":"栗子：选区转工作台任务草稿"},
+      {"command":"liziBusiness.gitReview","title":"栗子：核对项目 Git 差异"},
+      {"command":"liziBusiness.terminal","title":"栗子：打开项目终端"}
+    ],
+    "menus": {
+      "editor/context": [
+        {"command":"liziBusiness.selectionDraft","when":"editorHasSelection && resourceScheme == file && isWorkspaceTrusted","group":"navigation@60"},
+        {"command":"liziBusiness.renamePreview","when":"editorHasRenameProvider && resourceScheme == file && isWorkspaceTrusted","group":"navigation@61"},
+        {"command":"liziBusiness.definition","when":"editorHasDefinitionProvider && resourceScheme == file && isWorkspaceTrusted","group":"navigation@62"}
+      ]
+    }
+  }
+}

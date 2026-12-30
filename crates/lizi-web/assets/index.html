@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>栗子企业工作台 — 报价复核</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='6' y1='6' x2='26' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23E89048'/%3E%3Cstop offset='55%25' stop-color='%23C25D28'/%3E%3Cstop offset='100%25' stop-color='%238C3B16'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='16' y1='21' x2='16' y2='27' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23FBE7CE'/%3E%3Cstop offset='100%25' stop-color='%23E8C39E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23FFF7EE'/%3E%3Cg transform='translate(2.4,2) scale(0.85)'%3E%3Cpath d='M16 4.6C17.6 6.8 26.6 11.4 26.6 18.8C26.6 24.4 22.4 27.6 16 27.6C9.6 27.6 5.4 24.4 5.4 18.8C5.4 11.4 14.4 6.8 16 4.6Z' fill='url(%23s)'/%3E%3Cpath d='M11.6 11.6C9.8 13.7 8.9 16 9 18.3' fill='none' stroke='%23FFF6EB' stroke-opacity='0.5' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M10.1 23.8C11.8 22.1 13.8 21.4 16 21.4C18.2 21.4 20.2 22.1 21.9 23.8C20.4 25.5 18.4 26.4 16 26.4C13.6 26.4 11.6 25.5 10.1 23.8Z' fill='url(%23b)'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Sidebar (Codex-inspired calm, clean navigation) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sb-header">
+        <div class="sb-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="liziShell" x1="6" y1="6" x2="26" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E89048"/>
+                  <stop offset="55%" stop-color="#C25D28"/>
+                  <stop offset="100%" stop-color="#8C3B16"/>
+                </linearGradient>
+                <linearGradient id="liziBase" x1="16" y1="21" x2="16" y2="27" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FBE7CE"/>
+                  <stop offset="100%" stop-color="#E8C39E"/>
+                </linearGradient>
+              </defs>
+              <path d="M16 4.6C17.6 6.8 26.6 11.4 26.6 18.8C26.6 24.4 22.4 27.6 16 27.6C9.6 27.6 5.4 24.4 5.4 18.8C5.4 11.4 14.4 6.8 16 4.6Z" fill="url(#liziShell)"/>
+              <path d="M11.6 11.6C9.8 13.7 8.9 16 9 18.3" stroke="#FFF6EB" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+              <path d="M10.1 23.8C11.8 22.1 13.8 21.4 16 21.4C18.2 21.4 20.2 22.1 21.9 23.8C20.4 25.5 18.4 26.4 16 26.4C13.6 26.4 11.6 25.5 10.1 23.8Z" fill="url(#liziBase)"/>
+            </svg>
+          </span>
+          <span class="brand-name">栗子</span>
+        </div>
+        <button id="btnCollapseSidebar" class="icon-btn" title="收起侧边栏">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <div class="sb-nav">
+        <button id="btnNewChat" class="nav-item primary-nav">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>新对话</span>
+        </button>
+        <button id="btnShowArchived" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
+          <span id="archiveNavLabel">已归档对话</span>
+        </button>
+        <section class="sb-tools" aria-label="我的工具">
+          <div class="sb-section-head">我的工具</div>
+          <button type="button" id="btnOpenLibrary" class="nav-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H9a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 1 2 15V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H15a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 0 22 15V5.5Z"/></svg><span>知识库</span></button>
+          <button type="button" id="btnOpenOffice" class="nav-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2.5H7a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V7.5L14.5 2.5Z"/><path d="M14 2.5V8h5.5"/><path d="M8.5 13h7"/><path d="M8.5 17h4.5"/></svg><span>办公文档</span></button>
+          <button type="button" id="btnOpenJobs" class="nav-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9.5 2.5h5"/><path d="M12 2.5V5"/><path d="m18.2 6.8 1.3-1.3"/></svg><span>定时任务</span></button>
+          <button type="button" id="btnOpenExtensions" class="nav-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 14v6"/><path d="M14 17h6"/></svg><span>扩展中心</span></button>
+        </section>
+        <div class="sb-search">
+          <span class="sb-search-icon" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="text" id="inputSessionSearch" placeholder="搜索对话…" autocomplete="off" />
+          <button type="button" id="btnClearSessionSearch" class="sb-search-clear hidden" title="清除搜索">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unified Workspace -> Conversations Tree (Codex-style) -->
+      <div class="sb-workspaces">
+        <div class="sb-section-head">
+          <span>工作空间</span>
+          <button id="btnAddProject" class="icon-btn icon-btn-xs" title="选择本地项目文件夹">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+
+        <div id="addProjectForm" class="project-add-form hidden">
+          <input type="text" id="inputProjectPath" placeholder="本地项目目录路径，如 D:\code\app 或 ~/code/app" autocomplete="off" />
+          <input type="text" id="inputProjectName" placeholder="项目名称（可选）" autocomplete="off" />
+          <div class="project-add-actions">
+            <button type="button" id="btnCancelAddProject" class="btn-outline btn-xs">取消</button>
+            <button type="button" id="btnConfirmAddProject" class="btn-solid btn-xs">添加</button>
+          </div>
+        </div>
+
+        <div id="generalWsGroup" class="ws-group expanded" data-ws="__general__">
+          <button id="btnGeneralMode" class="nav-item ws-general-btn active" title="不绑定任何本地项目，直接进行通用对话">
+            <span id="generalWsChevron" class="ws-chevron" role="button" tabindex="0" aria-label="展开或收起通用对话" title="展开/收起对话">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="ws-label">通用对话</span>
+            <span id="generalWsCount" class="ws-count hidden"></span>
+          </button>
+          <div id="generalWsChildren" class="ws-children">
+            <div class="sb-sessions" id="sessionList"></div>
+          </div>
+        </div>
+
+        <div id="projectList" class="project-list"></div>
+      </div>
+
+      <div class="sb-footer">
+        <button id="btnOpenSettings" class="sb-footer-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置</span>
+          <span id="settingsDot" class="dot-indicator hidden" title="模型尚未就绪"></span>
+        </button>
+        <button id="btnToggleTheme" class="icon-btn" title="切换浅色 / 深色主题">
+          <span id="themeIcon" class="btn-svg"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area (Pure, Spacious, Zero Clutter) -->
+    <main id="mainPane" class="main is-empty">
+      <header class="main-header">
+        <div class="mh-left">
+          <button id="btnExpandSidebar" class="icon-btn hidden" title="展开侧边栏">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+          </button>
+          <span id="activeProjectBadge" class="project-badge hidden">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span id="activeProjectName"></span>
+            <button type="button" id="btnExitProject" class="badge-exit-btn" title="退出项目，回到通用对话">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </span>
+          <span id="chatTitle" class="chat-title">新对话</span>
+        </div>
+        <div class="mh-right">
+          <button id="btnProjectTools" type="button" class="ghost-chip hidden" title="页面验收与并行开发" aria-label="项目工具">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="17" rx="3"/><path d="M3 8h18M9 14l2 2 4-5"/></svg>
+            <span>项目工具</span>
+          </button>
+          <button id="btnGitDiff" class="ghost-chip git-chip hidden" title="查看当前工作区 Git 变更">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+            <span>Git 变更 (<span id="gitChangeCount">0</span>)</span>
+          </button>
+          <button id="btnCheckpointsMenu" class="ghost-chip hidden" title="查看本会话的文件快照与历史回合">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>历史恢复 (<span id="cpCount">0</span>)</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Checkpoints Popover (Only appears when user clicks it) -->
+      <div id="cpPopover" class="popover cp-popover hidden">
+        <div class="pop-title">本会话自动文件快照</div>
+        <div id="cpPopoverList" class="cp-pop-list"></div>
+      </div>
+
+      <!-- Conversation Feed -->
+      <div id="timeline" class="timeline"></div>
+      <template id="modelOnboardingTemplate">
+        <section class="model-onboarding" aria-labelledby="onboardingTitle">
+          <div class="model-onboarding-heading">
+            <div class="model-onboarding-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6.5 12 11l9-4.5L12 2Z"/><path d="m3 11.5 9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/></svg>
+            </div>
+            <div>
+              <h2 id="onboardingTitle">连接一个模型</h2>
+              <div class="model-onboarding-intro">选好服务商，填入访问密钥，栗子会找到可用模型并为你启用。</div>
+            </div>
+          </div>
+          <form class="model-onboarding-form">
+            <div class="model-onboarding-fields">
+              <div class="model-onboarding-field">
+                <label for="onboardingProvider">服务商</label>
+                <select id="onboardingProvider">
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="anthropic">Claude</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="dashscope">阿里云百炼</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="ollama">本地 Ollama</option>
+                </select>
+              </div>
+              <div class="model-onboarding-field" data-field="key">
+                <label for="onboardingKey">访问密钥</label>
+                <input type="password" id="onboardingKey" placeholder="粘贴访问密钥" autocomplete="off" spellcheck="false" aria-describedby="onboardingHint" />
+              </div>
+              <div class="model-onboarding-field hidden" data-field="model">
+                <label for="onboardingModel">使用模型</label>
+                <select id="onboardingModel"></select>
+              </div>
+            </div>
+            <div id="onboardingHint" class="model-onboarding-hint"></div>
+            <div id="onboardingStatus" class="model-onboarding-status hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+            <div class="model-onboarding-actions">
+              <button type="button" class="model-onboarding-offline">先离线体验一下</button>
+              <button type="button" class="btn-outline model-onboarding-settings hidden">打开模型管理</button>
+              <button type="submit" class="btn-solid model-onboarding-submit">测试并开始</button>
+            </div>
+          </form>
+        </section>
+      </template>
+
+      <!-- Floating Codex-Style Bottom Composer -->
+      <div class="composer-area">
+        <button type="button" id="btnScrollBottom" class="scroll-bottom-btn hidden" title="回到底部" aria-label="回到底部">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </button>
+        <div class="composer-wrap">
+          <!-- Pending Queue Tray (shown only when messages are queued) -->
+          <div id="queueTray" class="queue-tray hidden"></div>
+
+          <!-- Uploaded Attachments & Vision Image Preview Tray -->
+          <div id="attachTray" class="attach-tray hidden"></div>
+
+          <div class="composer-card" id="composerDropZone">
+            <input type="file" id="fileInput" multiple class="hidden" />
+            <textarea
+              id="promptInput"
+              rows="1"
+              placeholder="说说想做什么，也可以拖入文档或图片…"
+            ></textarea>
+
+            <div class="composer-bar">
+              <div class="cb-left">
+                <button id="btnAttachFile" class="cb-icon-btn" title="添加文档、图片或其他附件">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+
+                <!-- 3-Way Execution Mode Picker (Ask / Auto / Plan) -->
+                <div class="picker-anchor mode-anchor">
+                  <button id="btnModeToggle" class="cb-text-btn" title="切换文件与命令权限：每次确认 / 自动执行 / 只看不改">
+                    <span id="modeIcon" class="btn-svg"></span>
+                    <span id="modeLabel">每次确认</span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+
+                  <div id="modePopover" class="popover mode-popover hidden">
+                    <div class="pop-section">
+                      <div class="pop-label"><span>文件与命令权限</span></div>
+                      <div class="pop-mode-list">
+                        <button type="button" class="pop-mode-item" data-mode="ask">
+                          <div class="pmi-row">
+                            <span class="pmi-title">每次确认</span>
+                            <span class="pmi-check"></span>
+                          </div>
+                          <div class="pmi-desc">修改文件或运行命令前先问我</div>
+                        </button>
+                        <button type="button" class="pop-mode-item" data-mode="auto">
+                          <div class="pmi-row">
+                            <span class="pmi-title">自动执行</span>
+                            <span class="pmi-check"></span>
+                          </div>
+                          <div class="pmi-desc">直接执行所有工具与子任务合并，全程无需弹窗确认</div>
+                        </button>
+                        <button type="button" class="pop-mode-item" data-mode="plan">
+                          <div class="pmi-row">
+                            <span class="pmi-title">只看不改</span>
+                            <span class="pmi-check"></span>
+                          </div>
+                          <div class="pmi-desc">只阅读分析内容，不修改任何文件</div>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cb-right">
+                <!-- Unified Model + Thinking + Output Detail Popover -->
+                <div class="picker-anchor model-anchor">
+                  <button id="btnModelPicker" class="cb-model-btn" title="切换模型、思考强度与输出详细度">
+                    <span id="composerModelText">未选择模型</span>
+                    <span id="composerEffortTag" class="effort-tag"></span>
+                    <span id="composerDetailTag" class="effort-tag detail-tag"></span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+
+                  <!-- Model, Thinking & Output Detail Popover -->
+                  <div id="modelPopover" class="popover model-popover hidden">
+                    <div class="pop-section">
+                      <div class="pop-label">
+                        <span id="popProviderTitle">模型</span>
+                        <button id="btnPopOpenSettings" class="pop-link">管理服务商</button>
+                      </div>
+                      <div id="popModelList" class="pop-model-list"></div>
+                      <div id="popModelFooter" class="pop-model-footer hidden"></div>
+                    </div>
+                    <div class="pop-divider"></div>
+                    <div class="pop-section">
+                      <div class="pop-label">思考方式</div>
+                      <div class="easy-method" id="popMethod" role="group" aria-label="思考方式"></div>
+                    </div>
+                    <div id="popEffortSection" class="pop-section hidden">
+                      <div class="pop-label">
+                        <span>思考强度</span>
+                        <span id="popEffortValue" class="pop-effort-value" data-tier="off">关闭</span>
+                      </div>
+                      <div id="effortCapsule" class="effort-capsule" data-tier="off">
+                        <div id="effortSliderFill" class="effort-capsule-fill" style="width: 30px"></div>
+                        <div id="effortSliderDots" class="effort-capsule-dots" aria-hidden="true"></div>
+                        <div id="effortSliderThumb" class="effort-capsule-thumb" style="left: 3px"></div>
+                        <input
+                          type="range"
+                          id="popEffortSlider"
+                          class="effort-capsule-input"
+                          min="0"
+                          max="3"
+                          step="1"
+                          value="0"
+                          aria-label="思考强度"
+                        />
+                      </div>
+                      <div id="popEffortNote" class="effort-note hidden"></div>
+                    </div>
+                    <div class="pop-divider"></div>
+                    <div class="pop-section">
+                      <div class="pop-label"><span>输出详细度</span></div>
+                      <div id="popDetailRow" class="effort-pills detail-pills">
+                        <button data-detail="concise">简洁</button>
+                        <button data-detail="balanced">标准</button>
+                        <button data-detail="detailed">详细</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Running controls: Steer / Queue / Stop -->
+                <button id="btnSteer" class="cb-pill-btn steer hidden" title="立即插入当前任务纠偏">插话</button>
+                <button id="btnQueue" class="cb-pill-btn queue hidden" title="排队等本轮结束后执行">排队</button>
+                <button id="btnAbort" class="send-circle stop hidden" title="停止生成">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect width="10" height="10" x="1" y="1" rx="2"/></svg>
+                </button>
+
+                <!-- Idle send button -->
+                <button id="btnSend" class="send-circle" title="发送 (Enter)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+    <!-- Settings and workspace tools share the frame, with independent navigation. -->
+    <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+      <div class="modal" tabindex="-1">
+      <div class="modal-nav">
+        <div class="modal-nav-title">设置</div>
+        <button type="button" class="mnav-btn active" data-stab="general"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>通用设置</span></button>
+        <button type="button" class="mnav-btn" data-stab="models"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z"/><circle cx="9.5" cy="14" r="1"/><circle cx="14.5" cy="14" r="1"/></svg><span>模型管理</span></button>
+        <button type="button" class="mnav-btn" data-stab="memories"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span>个性化</span></button>
+        <button type="button" class="mnav-btn" data-stab="extensions"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 14v6"/><path d="M14 17h6"/></svg><span>扩展中心</span></button>
+        <button type="button" class="mnav-btn" data-stab="security"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 4 6v5q0 7 8 11 8-4 8-11V6z"/><path d="m8.5 12 2.4 2.4 4.6-5"/></svg><span>安全与权限</span></button>
+        <button type="button" class="mnav-btn" data-stab="advanced"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg><span>高级设置</span></button>
+        <div class="modal-nav-foot">栗子企业工作台 v3.0</div>
+      </div>
+
+      <div class="modal-content">
+        <div class="modal-top">
+          <button type="button" id="settingsBack" class="icon-btn hidden" aria-label="返回上一级" title="返回上一级"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <h2 id="settingsHeading">通用设置</h2>
+          <button id="btnCloseSettings" class="icon-btn" title="关闭">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div id="stab-policy" class="stab-panel hidden v2-panel"><div id="policyRoot" class="lz-stack"></div></div>
+        <div id="stab-library" class="stab-panel hidden v2-panel"><div id="libraryRoot" class="lz-stack"></div></div>
+        <div id="stab-plugins" class="stab-panel hidden v2-panel"><div id="extensionsRoot" class="lz-stack"></div></div>
+        <div id="stab-engineering" class="stab-panel hidden v2-panel"><div id="engineeringRoot" class="lz-stack"></div></div>
+        <div id="stab-office" class="stab-panel hidden v2-panel"><div id="officeRoot" class="lz-stack"></div></div>
+        <div id="stab-remote" class="stab-panel hidden v2-panel"><div id="remoteRoot" class="lz-stack"></div></div>
+        <div id="stab-evals" class="stab-panel hidden v2-panel"><div id="evalsRoot" class="lz-stack"></div></div>
+          <!-- Workspace tools -->
+        <div id="stab-project" class="stab-panel hidden"><div id="projectToolsRoot" class="lz-stack"></div></div>
+        <div id="stab-jobs" class="stab-panel hidden"><div id="jobRoot" class="lz-stack"></div></div>
+        <div id="stab-channels" class="stab-panel hidden"><div id="channelRoot" class="lz-stack"></div></div>
+          <div id="stab-connections" class="stab-panel hidden stab-models-panel">
+          <div class="models-layout">
+            <div class="provider-col">
+              <div id="profileList" class="provider-list"></div>
+              <div class="provider-footer">
+                <button id="btnAddCustomProfile" class="btn-outline btn-full">+ 添加其他服务商</button>
+              </div>
+            </div>
+
+            <div class="editor-col">
+              <div id="mockNotice" class="info-banner hidden">
+                离线体验模式无需填写密钥，仅用于试用界面操作。日常使用请在左侧选一个常用大模型（如 DeepSeek、OpenAI、Claude 等）并填入密钥。
+              </div>
+
+                <details class="easy-more" id="connectionDetails">
+                  <summary>服务地址和接口格式</summary>
+              <div class="field-row">
+                <div class="field">
+                  <label>服务商名称</label>
+                  <input type="text" id="editLabel" />
+                </div>
+                <div class="field">
+                  <label>兼容格式</label>
+                  <select id="editProvider">
+                    <option value="openai">OpenAI 兼容 · Chat Completions</option>
+                    <option value="openai_responses">OpenAI · Responses</option>
+                    <option value="anthropic">Claude 官方格式</option>
+                    <option value="mock">离线体验</option>
+                  </select>
+                </div>
+              </div>
+
+                <div class="field">
+                  <label>服务地址</label>
+                  <input type="text" id="editApiBase" placeholder="https://api.deepseek.com/v1" />
+                </div>
+                </details>
+                <div id="realApiFields">
+                <div class="field">
+                  <label>访问密钥 (API Key)</label>
+                  <div class="inline-group">
+                    <input type="password" id="editApiKey" placeholder="粘贴你的访问密钥" autocomplete="off" />
+                    <button type="button" id="btnToggleKey" class="btn-outline btn-nowrap">显示</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field-head">
+                    <label>使用模型</label>
+                    <button type="button" id="btnFetchModels" class="link-action">自动获取模型列表</button>
+                  </div>
+                  <div class="inline-group">
+                    <input type="text" id="editModel" placeholder="留空自动选择，也可以填写模型名称" />
+                    <select id="fetchedModelPicker" class="hidden" style="max-width:210px"></select>
+                  </div>
+                  <div id="availModelsHint" class="field-note"></div>
+                </div>
+
+                <div id="visibleModelsField" class="field visible-models-field hidden">
+                  <div class="field-head">
+                    <label for="visibleModelSearch">常用展示模型 <span id="visibleModelsCount" class="vm-count"></span></label>
+                    <div class="vm-head-actions">
+                      <button type="button" id="btnVisibleOnlyCurrent" class="link-action">仅留当前</button>
+                      <button type="button" id="btnVisibleShowAll" class="link-action">显示全部</button>
+                    </div>
+                  </div>
+                  <input type="text" id="visibleModelSearch" class="vm-search" placeholder="筛选模型名称…" autocomplete="off" />
+                  <div id="visibleModelsList" class="visible-models-list"></div>
+                </div>
+              </div>
+
+              <div id="testResultBox" class="test-box hidden"></div>
+
+              <div class="editor-actions">
+                <button id="btnTestConn" class="btn-outline">测试连通性</button>
+                <div style="display:flex;gap:8px">
+                  <button id="btnDeleteProfile" class="btn-danger-outline hidden">删除</button>
+                  <button id="btnSaveConfig" class="btn-solid">保存并使用</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PLUGINS & MCP SERVERS -->
+        <div id="stab-mcp" class="stab-panel hidden">
+          <div class="info-banner">
+            <strong>扩展工具（MCP）</strong> 可以接入外部本地工具服务（如数据库、文档库等）。仅在打开项目文件夹时启用，日常通用对话不会加载。
+          </div>
+
+          <div id="mcpServerList" class="mcp-list"></div>
+
+          <div class="mcp-add-card">
+            <div class="mcp-add-title">添加扩展工具服务</div>
+            <div class="field-row">
+              <div class="field">
+                <label>工具名称</label>
+                <input type="text" id="mcpName" placeholder="例如 filesystem / github" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label>启动程序</label>
+                <input type="text" id="mcpCommand" placeholder="例如 npx / uvx / node" autocomplete="off" />
+              </div>
+            </div>
+            <div class="field">
+              <label>启动参数（用空格分隔，路径含空格请加引号）</label>
+              <input type="text" id="mcpArgs" placeholder="例如 -y @modelcontextprotocol/server-filesystem ." autocomplete="off" />
+            </div>
+            <div class="mcp-add-actions">
+              <button type="button" id="btnAddMcp" class="btn-outline">+ 添加到列表</button>
+              <button type="button" id="btnSaveMcp" class="btn-solid">保存配置</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: LONG-TERM MEMORIES -->
+        <div id="stab-memories" class="stab-panel hidden">
+            <div class="easy-mem-head"><div><b>偏好与记忆</b><div class="sr-desc">比如希望回答更短，或记住项目里的约定。</div></div><button id="openSkills" type="button" class="btn-outline">经验与技能</button></div>
+
+          <div class="mem-add-card">
+            <div class="mcp-add-title">新增一条记忆</div>
+            <div class="field-row">
+              <div class="field">
+                <label>生效范围</label>
+                <select id="memScope">
+                  <option value="project">仅当前项目</option>
+                  <option value="global">所有对话通用</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>记忆类型</label>
+                <select id="memCategory">
+                  <option value="preference">个人偏好</option>
+                  <option value="architecture">项目规范</option>
+                  <option value="pitfall">注意事项</option>
+                  <option value="fact">常用信息</option>
+                  <option value="experience">经验</option>
+                  <option value="skill">技能</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>记住的内容</label>
+              <input type="text" id="memContent" placeholder="例如：回复尽量简短直接、优先用中文表格整理结论" autocomplete="off" />
+            </div>
+                <div class="easy-mem-row">
+                  <details class="easy-more"><summary>标签（可选）</summary><input type="text" id="memTags" placeholder="多个标签用逗号分隔" autocomplete="off" /></details>
+                  <button type="button" id="btnAddMemory" class="btn-solid">添加记忆</button>
+                </div>
+          </div>
+
+          <div id="memoryList" class="mem-list"></div>
+          <div id="knowledgeDerive"></div>
+        </div>
+
+          <div id="stab-general" class="stab-panel easy-panel">
+          <div class="setting-row">
+            <div>
+              <div class="sr-title">界面主题</div>
+              <div class="sr-desc">选择你看着舒服的颜色。</div>
+            </div>
+            <div class="theme-cards">
+              <button class="theme-card" data-set-theme="light">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                <span>浅色</span>
+              </button>
+              <button class="theme-card" data-set-theme="dark">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span>深色</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-row setting-row-stack">
+            <div>
+              <div class="sr-title">回答详略</div>
+              <div class="sr-desc">对话中也可以随时调整。</div>
+            </div>
+            <div class="detail-cards" id="settingsDetailCards">
+              <button type="button" class="detail-card" data-set-detail="concise">
+                <div class="dc-title">简洁</div>
+                <div class="dc-desc">只看重点和结果</div>
+              </button>
+              <button type="button" class="detail-card" data-set-detail="balanced">
+                <div class="dc-title">标准</div>
+                <div class="dc-desc">结果和关键步骤</div>
+              </button>
+              <button type="button" class="detail-card" data-set-detail="detailed">
+                <div class="dc-title">详细</div>
+                <div class="dc-desc">展开过程和用量明细</div>
+              </button>
+            </div>
+          </div>
+            <div class="setting-row">
+              <div><label class="sr-title" for="replyLanguage">回复语言</label><div class="sr-desc">对话里指定语言时，优先听你的。</div></div>
+              <select class="easy-select" id="replyLanguage"><option value="auto">跟随对话</option><option value="chinese">简体中文</option><option value="traditional_chinese">繁體中文</option><option value="english">English</option></select>
+            </div>
+            <div class="setting-row">
+              <div><label class="sr-title" for="startupPage">启动时打开</label><div class="sr-desc">只会恢复当前工作空间的对话。</div></div>
+              <select class="easy-select" id="startupPage"><option value="new">新对话</option><option value="recent">最近一次对话</option></select>
+            </div>
+          </div>
+          <div id="stab-models" class="stab-panel hidden easy-panel">
+            <div class="easy-current">
+              <div><span class="sr-desc" id="easyProfile"></span><b id="easyModel"></b></div>
+              <button type="button" data-stab="connections" id="manageConnections" class="btn-outline">连接或更换模型</button>
+            </div>
+            <div class="setting-row setting-row-stack">
+              <div class="sr-title">思考方式</div>
+              <div class="easy-method" id="modelPreference" role="group" aria-label="思考方式"></div>
+              <div class="sr-desc" id="methodHint"></div>
+              <label class="easy-manual hidden" id="manualEffortLabel">思考强度 <select id="manualEffort" class="easy-select"></select></label>
+            </div>
+            <div class="setting-row">
+              <div><label class="sr-title" for="easyCost">会话费用上限（美元，估算）</label><div class="sr-desc">同一对话累计计算。达到上限后停止后续请求，实际扣费以服务商为准。</div></div>
+              <input type="number" id="easyCost" class="setting-input setting-number" min="0.000001" max="1000000" step="any" required />
+            </div>
+            <details id="autoModels" class="easy-more"><summary>允许自动切换的模型</summary>
+              <div class="sr-desc" id="candidateHint"></div>
+              <div id="candidateList"></div>
+            </details>
+            <div class="easy-save"><span id="modelResult" role="status" class="sr-desc"></span><button type="button" id="saveModelSettings" class="btn-solid">保存偏好</button></div>
+          </div>
+
+          <div id="stab-extensions" class="stab-panel hidden easy-panel">
+            <button class="easy-link" type="button" data-stab="plugins"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 14v6"/><path d="M14 17h6"/></svg><span><b>插件与角色</b><small>为当前项目添加能力，或选择专门的工作角色。</small></span><i aria-hidden="true">›</i></button>
+            <button class="easy-link" type="button" data-stab="mcp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span><b>外部工具</b><small>连接本机或第三方工具服务（MCP）。</small></span><i aria-hidden="true">›</i></button>
+            <button class="easy-link" type="button" data-stab="channels"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 1 1 14 0c0 6 2 6 2 7H3c0-1 2-1 2-7M10 21h4"/></svg><span><b>消息渠道</b><small>将消息平台接入栗子，管理接收和发送规则。</small></span><i aria-hidden="true">›</i></button>
+          </div>
+
+          <div id="stab-security" class="stab-panel hidden easy-panel">
+          <div class="setting-row">
+            <div style="min-width:0">
+              <div class="sr-title">当前工作范围</div>
+              <div class="sr-desc workspace-path-text" id="settingsWorkspacePath"></div>
+            </div>
+          </div>
+            <div class="setting-row"><div><label class="sr-title" for="easyMode">执行权限</label><div class="sr-desc" id="easyModeHint"></div></div>
+              <select id="easyMode" class="easy-select"><option value="plan">只看不改</option><option value="ask">每次确认</option><option value="auto">自动执行</option></select>
+            </div>
+          <div class="setting-row setting-row-stack" id="executionGuard">
+            <div>
+              <div class="sr-title">命令运行保护</div>
+              <div id="commandProtectionDesc" class="sr-desc">默认使用隔离环境执行命令。无法建立隔离时停止，不自动放开权限。</div>
+            </div>
+            <div id="executionControls" class="lz-actions"></div>
+          </div>
+            <div class="setting-row"><div><div class="sr-title">联网和资料发送</div><div class="sr-desc">模型请求会发往你选定的服务。网页搜索、外部工具和消息渠道各自使用网络，命令隔离只限制本地命令。</div></div></div>
+            <button class="easy-link" type="button" data-stab="remote"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H4zM12 16v4M8 20h8M8 8l3 2-3 2M13 12h3"/></svg><span><b>远程任务与设备</b><small>管理远程连接、授权和任务记录。</small></span><i aria-hidden="true">›</i></button>
+          </div>
+
+          <div id="stab-advanced" class="stab-panel hidden easy-panel">
+            <p class="easy-intro">默认由栗子按任务调整。需要限制费用、固定规则或排查问题时，再来这里修改。</p>
+            <button class="easy-link" type="button" data-stab="policy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg><span><b>模型与任务策略</b><small>查看模型能力，指定分工、模型选择和预算。</small></span><i aria-hidden="true">›</i></button>
+            <button class="easy-link" type="button" data-stab="runtime"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="17" rx="3"/><path d="M3 8h18M9 14l2 2 4-5"/></svg><span><b>项目执行与检查</b><small>调整步数上限、代码索引和验收命令。</small></span><i aria-hidden="true">›</i></button>
+            <button class="easy-link" type="button" data-stab="evals"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5M13 16V6M18 16V9"/></svg><span><b>对照评测</b><small>导入评测结果，比较不同执行方式的表现。</small></span><i aria-hidden="true">›</i></button>
+          </div>
+
+          <div id="stab-runtime" class="stab-panel hidden easy-panel">
+          <div class="setting-row">
+            <div>
+              <div class="sr-title">单次任务步数上限</div>
+              <div class="sr-desc">防止复杂任务一直重复执行，达到上限会自动停下汇报。</div>
+            </div>
+            <input type="number" id="editMaxSteps" class="setting-input setting-number" min="1" max="1000000" value="60" />
+          </div>
+          <div class="setting-row">
+            <div>
+              <label for="editRepoMap" class="sr-title">项目代码索引</label>
+              <div id="editRepoMapDesc" class="sr-desc">帮助模型快速找到相关文件和代码结构。仅在打开项目文件夹时生效。</div>
+            </div>
+            <input type="checkbox" id="editRepoMap" class="repo-map-switch" aria-describedby="editRepoMapDesc" checked />
+          </div>
+          <div class="setting-row setting-row-stack">
+            <div>
+              <div class="sr-title">指定验收命令（可选）</div>
+              <div class="sr-desc">留空时，自适应模式会检查已记录的文件改动。指定命令后会对所有项目运行，请只填写信任的命令。</div>
+            </div>
+            <input type="text" id="editAutoVerifyCmd" class="setting-input-full" placeholder="检查命令，可留空" autocomplete="off" />
+            <button id="openBrowserChecks" type="button" class="link-action">为当前项目设置浏览器验收</button>
+          </div>
+          <div style="margin-top:16px;text-align:right">
+            <button id="btnSaveGeneral" class="btn-solid">保存设置</button>
+          </div>
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Git Diff Slide-Over Review Drawer -->
+  <div id="gitDrawerBackdrop" class="drawer-backdrop hidden">
+    <aside id="gitDrawer" class="git-drawer" role="dialog" aria-label="Git 变更审查">
+      <div class="drawer-head">
+        <div class="drawer-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+          <span>Git 变更</span>
+          <span id="gitDrawerCount" class="drawer-badge">0</span>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" id="btnRefreshGitDiff" class="btn-outline btn-xs">刷新</button>
+          <button type="button" id="btnCloseGitDrawer" class="icon-btn" title="关闭">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="gitDrawerBody" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
