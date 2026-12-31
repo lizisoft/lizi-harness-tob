@@ -198,7 +198,7 @@ pub(super) async fn save_config(
     let mcp_changed =
         existing.mcp_servers != cfg.mcp_servers || existing.sandbox_mode != cfg.sandbox_mode;
 
-    match state.root_store.save_config(&cfg) {
+    match super::pilot::save_config_bound(&state, &cfg) {
         Ok(()) => {
             if mcp_changed {
                 state.mcp_pool.lock().await.invalidate();

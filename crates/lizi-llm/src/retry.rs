@@ -112,13 +112,25 @@ fn parse_retry_after(value: &str, now: SystemTime) -> Option<Duration> {
 
 pub(super) struct Retry {
     deadline: Instant,
+    timeout: Duration,
+    max_retries: usize,
     retries: usize,
 }
 
 impl Retry {
     pub(super) fn new() -> Self {
+        Self::with_timeout(TOTAL_TIMEOUT, RETRY_DELAYS.len())
+    }
+
+    pub(super) fn single(timeout: Duration) -> Self {
+        Self::with_timeout(timeout, 0)
+    }
+
+    fn with_timeout(timeout: Duration, max_retries: usize) -> Self {
         Self {
-            deadline: Instant::now() + TOTAL_TIMEOUT,
+            deadline: Instant::now() + timeout,
+            timeout,
+            max_retries,
             retries: 0,
         }
     }
@@ -135,7 +147,7 @@ impl Retry {
         let result = timeout_at(self.deadline, future).await.map_err(|_| {
             anyhow!(
                 "LLM request timed out after {} seconds",
-                TOTAL_TIMEOUT.as_secs()
+                self.timeout.as_secs()
             )
         })?;
         match result {
@@ -144,7 +156,7 @@ impl Retry {
                 let Some(fallback) = RETRY_DELAYS
                     .get(self.retries)
                     .copied()
-                    .filter(|_| failure.transient)
+                    .filter(|_| failure.transient && self.retries < self.max_retries)
                 else {
                     return Err(failure.error);
                 };

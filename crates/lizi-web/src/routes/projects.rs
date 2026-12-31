@@ -179,6 +179,7 @@ async fn register_project_dir(
         return Err((StatusCode::INTERNAL_SERVER_ERROR, e.to_string()));
     }
 
+    super::pilot::stop_for_project_change(state, cfg.active_project_id.as_deref());
     state.clear_project_trust();
     if let Ok(mut guard) = state.active_workspace.write() {
         *guard = Some(canon);
@@ -284,6 +285,7 @@ pub(super) async fn select_project(
         if let Err(e) = state.root_store.save_config(&cfg) {
             return api_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string());
         }
+        super::pilot::stop_for_project_change(&state, None);
         state.clear_project_trust();
         if let Ok(mut guard) = state.active_workspace.write() {
             *guard = None;
@@ -328,6 +330,7 @@ pub(super) async fn select_project(
     }
 
     let active_workspace = clean_display_path(&canon);
+    super::pilot::stop_for_project_change(&state, cfg.active_project_id.as_deref());
     state.clear_project_trust();
     if let Ok(mut guard) = state.active_workspace.write() {
         *guard = Some(canon);
@@ -374,6 +377,7 @@ pub(super) async fn delete_project(
         return api_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string());
     }
     if removed_active {
+        super::pilot::stop_for_project_change(&state, None);
         state.clear_project_trust();
         if let Ok(mut guard) = state.active_workspace.write() {
             *guard = None;

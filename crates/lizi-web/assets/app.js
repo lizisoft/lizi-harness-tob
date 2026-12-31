@@ -420,6 +420,26 @@
       label: 'DeepSeek', provider: 'openai',
       endpoint: 'https://api.deepseek.com/v1', preferred: ['deepseek-flash', 'deepseek-v4-pro', 'deepseek-chat'],
     },
+    dashscope: {
+      label: '阿里云百炼', provider: 'openai',
+      endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1', preferred: ['qwen-plus', 'qwen-turbo'],
+    },
+    volcengine: {
+      label: '火山引擎（豆包 / 方舟）', provider: 'openai',
+      endpoint: 'https://ark.cn-beijing.volces.com/api/v3', preferred: [], manual: true,
+    },
+    siliconflow: {
+      label: '硅基流动（SiliconFlow）', provider: 'openai',
+      endpoint: 'https://api.siliconflow.cn/v1', preferred: [],
+    },
+    moonshot: {
+      label: '月之暗面（Kimi）', provider: 'openai',
+      endpoint: 'https://api.moonshot.cn/v1', preferred: [],
+    },
+    zhipu: {
+      label: '智谱 AI（GLM）', provider: 'openai',
+      endpoint: 'https://open.bigmodel.cn/api/paas/v4', preferred: [],
+    },
     openai: {
       label: 'OpenAI', provider: 'openai',
       endpoint: 'https://api.openai.com/v1', preferred: ['gpt-5-mini', 'gpt-4.1-mini', 'gpt-4o-mini'],
@@ -433,13 +453,12 @@
       endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai',
       preferred: ['gemini-2.5-flash', 'gemini-2.5-flash-lite'],
     },
-    dashscope: {
-      label: '阿里云百炼', provider: 'openai',
-      endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1', preferred: ['qwen-plus', 'qwen-turbo'],
-    },
     openrouter: {
       label: 'OpenRouter', provider: 'openai',
       endpoint: 'https://openrouter.ai/api/v1', preferred: [],
+    },
+    custom_compatible: {
+      label: '自定义兼容接口', provider: 'openai', endpoint: '', preferred: [], manual: true,
     },
     ollama: {
       label: '本地 Ollama', provider: 'openai',
@@ -451,14 +470,15 @@
     const preset = MODEL_ONBOARDING[id];
     const stored = config.profiles.find((profile) => profile.id === id);
     const local = id === 'ollama';
+    const custom = id === 'custom_compatible';
     const enteredBase = String(stored?.api_base || '').trim().replace(/\/+$/, '');
     const apiBase = enteredBase || preset.endpoint;
     const expectedProvider = !stored
       || [preset.provider, ...(local ? ['ollama', 'openai_compat'] : [])].includes(stored.provider);
     const matchesEndpoint = local ? isLocalModelEndpoint(apiBase) : apiBase === preset.endpoint;
     return {
-      local, preset, stored, apiBase,
-      canUse: expectedProvider && matchesEndpoint && (!stored?.api_key || Boolean(enteredBase)),
+      local, custom, preset, stored, apiBase,
+      canUse: custom || (expectedProvider && matchesEndpoint && (!stored?.api_key || Boolean(enteredBase))),
     };
   }
 
@@ -519,10 +539,15 @@
 
     const card = $('modelOnboardingTemplate').content.firstElementChild.cloneNode(true);
     const provider = card.querySelector('#onboardingProvider');
+    const base = card.querySelector('#onboardingBase');
     const key = card.querySelector('#onboardingKey');
     const hint = card.querySelector('#onboardingHint');
     const model = card.querySelector('#onboardingModel');
     const modelField = card.querySelector('[data-field="model"]');
+    const manualModel = card.querySelector('#onboardingManualModel');
+    const manualField = card.querySelector('[data-field="manual"]');
+    const modelOptions = card.querySelector('#onboardingModelOptions');
+    const fetchModels = card.querySelector('#onboardingFetchModels');
     const status = card.querySelector('#onboardingStatus');
     const submit = card.querySelector('.model-onboarding-submit');
     const offline = card.querySelector('.model-onboarding-offline');
@@ -536,7 +561,7 @@
     }
 
     function setBusy(busy) {
-      [provider, key, model, offline, settings, submit].forEach((control) => {
+      [provider, base, key, model, manualModel, fetchModels, offline, settings, submit].forEach((control) => {
         control.disabled = busy;
       });
     }
@@ -544,19 +569,44 @@
     function resetModels() {
       available = []; discovered=null;
       model.replaceChildren();
+      modelOptions.replaceChildren();
       modelField.classList.add('hidden');
       setStatus();
+    }
+
+    function renderAvailableModels(target) {
+      target.replaceChildren();
+      for (const name of available) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        target.appendChild(option);
+      }
     }
 
     function updateProvider() {
       key.value = '';
       resetModels();
       const service = onboardingService(provider.value);
+      base.value = service.custom ? service.apiBase : '';
+      card.querySelector('[data-field="base"]').classList.toggle('hidden', !service.custom);
+      manualField.classList.toggle('hidden', !service.preset.manual || !service.canUse);
+      manualModel.value = service.preset.manual ? (service.stored?.model || '') : '';
+      if (service.preset.manual) {
+        available = (service.stored?.available_models || []).filter(isOnboardingChatModel);
+        renderAvailableModels(modelOptions);
+      }
       card.querySelector('[data-field="key"]').classList.toggle('hidden', service.local || !service.canUse);
       submit.classList.toggle('hidden', !service.canUse);
       settings.classList.toggle('hidden', service.canUse);
       if (!service.canUse) {
         hint.textContent = '这项服务使用自定义配置，可在模型管理中测试并启用。';
+      } else if (service.custom) {
+        hint.textContent = '支持 OpenAI 兼容接口、中转站和 New API。填写完整 API 地址（通常以 /v1 结尾）；可获取模型列表或直接输入模型 ID。';
+        if (service.stored?.api_key) hint.textContent += ' 地址不变时，密钥留空可使用已保存的密钥。';
+      } else if (service.preset.manual) {
+        hint.textContent = '可获取模型列表，也可直接填入方舟推理接入点 ID 或模型 ID。';
+        if (service.stored?.api_key) hint.textContent += ' 密钥留空可使用已保存的密钥。';
       } else if (service.local) {
         hint.textContent = '请先启动本机 Ollama，并下载至少一个模型。连接本机无需填写密钥。';
       } else if (service.stored?.api_key) {
@@ -568,6 +618,7 @@
     }
 
     provider.addEventListener('change', updateProvider);
+    base.addEventListener('input', resetModels);
     key.addEventListener('input', resetModels);
     settings.addEventListener('click', () => openSettingsModal('connections',provider.value));
     offline.addEventListener('click', async () => {
@@ -591,11 +642,28 @@
       event.preventDefault();
       if (submit.disabled) return;
       const id = provider.value;
-      const { local, preset, stored, apiBase, canUse } = onboardingService(id);
+      const { local, custom, preset, stored, apiBase: presetBase, canUse } = onboardingService(id);
       if (!canUse) return;
+      const apiBase = custom ? base.value.trim().replace(/\/+$/, '') : presetBase;
+      if (custom) {
+        try {
+          const url = new URL(apiBase);
+          if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+            throw new Error('invalid endpoint');
+          }
+        } catch {
+          setStatus('请填写有效的 HTTP 或 HTTPS API 地址。', true);
+          base.focus();
+          return;
+        }
+      }
       const enteredKey = key.value.trim();
-      const apiKey = enteredKey || stored?.api_key || '';
-      if ((!local && !apiKey) || enteredKey.includes('••••')) {
+      const profileProvider = local && ['ollama', 'openai_compat'].includes(stored?.provider)
+        ? stored.provider : preset.provider;
+      const sameEndpoint = stored?.provider === profileProvider &&
+        String(stored?.api_base || '').trim().replace(/\/+$/, '') === apiBase;
+      const apiKey = enteredKey || (sameEndpoint ? stored?.api_key : '') || '';
+      if ((!local && !apiKey && !(custom && isLocalModelEndpoint(apiBase))) || enteredKey.includes('••••')) {
         setStatus('请填入有效的访问密钥。', true);
         key.focus();
         return;
@@ -606,10 +674,12 @@
         ? '未找到本机模型。请确认 Ollama 已启动并下载了模型。'
         : '获取模型失败，请检查密钥、服务权限与网络后重试。';
       try {
-        if (available.length === 0) {
+        const discoverOnly = preset.manual && (event.submitter === fetchModels || !manualModel.value.trim());
+        if (discoverOnly || (!preset.manual && available.length === 0)) {
+          if (preset.manual) failureNote = '获取模型列表失败，可直接填写服务提供的模型 ID 后测试。';
           setStatus('正在获取可用模型…');
           const discovery = await onboardingRequest('/api/config/models', {
-            profile_id: id, provider: preset.provider, api_base: apiBase, api_key: apiKey,
+            profile_id: id, provider: profileProvider, api_base: apiBase, api_key: apiKey,
           }, failureNote);
           discovered=discovery.capabilities||null;
           available = Array.isArray(discovery.models)
@@ -619,22 +689,28 @@
               .filter((value) => value && isOnboardingChatModel(value)))]
             : [];
           if (available.length === 0) {
-            failureNote = '服务已连接，但没有找到可对话的模型。请在模型管理中检查可用型号。';
+            failureNote = preset.manual
+              ? '没有找到可对话的模型，请直接填写模型 ID。'
+              : '服务已连接，但没有找到可对话的模型。请在模型管理中检查可用型号。';
             throw new Error(failureNote);
           }
-          for (const name of available) {
-            const option = document.createElement('option');
-            option.value = name;
-            option.textContent = name;
-            model.appendChild(option);
+          if (preset.manual) {
+            renderAvailableModels(modelOptions);
+            if (!manualModel.value.trim()) manualModel.value = selectOnboardingModel(available, preset.preferred, stored?.model);
+            setStatus('已获取 ' + available.length + ' 个可用模型，可选择或填写模型 ID 后测试并开始。');
+            return;
           }
+          renderAvailableModels(model);
           model.value = selectOnboardingModel(available, preset.preferred, stored?.model);
         }
 
         if (!card.isConnected) return;
+        const selectedModel = preset.manual ? manualModel.value.trim() : model.value;
         const profile = {
-          id, label: stored?.label || preset.label, provider: preset.provider, api_base: apiBase,
-          api_key: apiKey, model: model.value, available_models: available,
+          ...stored,
+          id, label: stored?.label || preset.label, provider: profileProvider, api_base: apiBase,
+          api_key: apiKey, model: selectedModel, available_models: [...new Set([...available, selectedModel])],
+          visible_models: sameEndpoint && !enteredKey ? (stored?.visible_models || []) : [],
         };
         setStatus(`正在测试 ${profile.model}…`);
         failureNote = local
@@ -662,7 +738,7 @@
       } catch (error) {
         const known = error.message === failureNote || error.message === '访问密钥未通过验证，请检查后重试。';
         setStatus(known ? error.message : failureNote, true);
-        modelField.classList.toggle('hidden', available.length < 2);
+        modelField.classList.toggle('hidden', preset.manual || available.length < 2);
       } finally {
         setBusy(false);
       }
@@ -767,10 +843,16 @@
 
     // Strictly show ONLY the active provider's models!
     const ap = activeProfile();
-    $('popProviderTitle').textContent = ap ? `${ap.label} 模型` : '模型';
+    $('popProviderTitle').textContent = isMockProfile(ap) ? '离线体验' : (ap ? `${ap.label} 模型` : '模型');
+    $('btnPopOpenSettings').textContent = '管理模型';
 
     if (!ap) {
-      list.innerHTML = '<div style="padding:8px;font-size:12px;color:var(--text-3)">尚未配置模型，请点击右上角「切换平台 / Key」。</div>';
+      list.innerHTML = '<div style="padding:8px;font-size:12px;color:var(--text-3)">尚未配置模型，请点击「管理模型」。</div>';
+      return;
+    }
+
+    if (isMockProfile(ap)) {
+      list.innerHTML = '<div style="padding:8px;font-size:12px;color:var(--text-3)">尚未连接真实大模型，请点击「管理模型」连接。</div>';
       return;
     }
 
@@ -860,6 +942,7 @@
   }
 
   function syncActiveProjectBadge() {
+    pilot.syncProject();
     const active = projects.find((p) => p.id === activeProjectId);
     const badge = $('activeProjectBadge');
     const gitBtn = $('btnGitDiff');
@@ -1259,6 +1342,7 @@
     await loadSessions();
     loadGitDiff();
     showToast(`已添加并切换到：${data.project?.name || pathVal}`);
+    pilot.finishFolderPick();
   }
 
   async function removeProject(p) {
@@ -1425,6 +1509,7 @@
     $('editApiKey').value='';
     settingsOpener?.focus?.({preventScroll:true});
     settingsOpener=null;
+    pilot.returnFromSettings();
   }
   async function pickForTool() {
     const tab=currentPanel, section=currentSection;
@@ -1595,13 +1680,26 @@
   function renderProfileEditor() {
     const list = $('profileList');
     list.innerHTML = '';
-    // Put real AI providers first and place offline demo mode cleanly at the bottom
-    const ordered = [...editorProfiles].sort((a,b)=>{
-      const aMock = a.provider === 'mock' ? 1 : 0;
-      const bMock = b.provider === 'mock' ? 1 : 0;
-      return aMock - bMock;
-    });
+    const providerOrder = Object.keys(MODEL_ONBOARDING);
+    const sections = ['国内直连', '海外主力', '自定义 / 本地', '离线体验'];
+    const groupIndex = (p) => {
+      if (p.provider === 'mock') return 3;
+      if (['deepseek', 'dashscope', 'volcengine', 'siliconflow', 'moonshot', 'zhipu'].includes(p.id)) return 0;
+      if (['openai', 'anthropic', 'gemini', 'openrouter'].includes(p.id)) return 1;
+      return 2;
+    };
+    const rank = (p) => providerOrder.includes(p.id) ? providerOrder.indexOf(p.id) : providerOrder.length;
+    const ordered = [...editorProfiles].sort((a, b) => groupIndex(a) - groupIndex(b) || rank(a) - rank(b));
+    let lastGroup = -1;
     for (const p of ordered) {
+      const group = groupIndex(p);
+      if (group !== lastGroup) {
+        const heading = document.createElement('div');
+        heading.className = 'provider-group-heading';
+        heading.textContent = sections[group];
+        list.appendChild(heading);
+        lastGroup = group;
+      }
       const btn = document.createElement('button');
       btn.className = 'provider-item' + (p.id === editingProfileId ? ' active' : '');
       const ok = profileReady(p);
@@ -2462,6 +2560,7 @@
       // Local storage is optional; the welcome flow remains usable without it.
     }
     bindEvents();
+    pilot.bind();
     const compact = window.matchMedia('(max-width: 560px)');
     const minimizeSidebar = () => {
       if (compact.matches) $('btnCollapseSidebar').click();

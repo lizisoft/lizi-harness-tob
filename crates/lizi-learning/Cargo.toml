@@ -1,0 +1,34 @@
+[package]
+name = "lizi-learning"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "lizi-learn"
+path = "src/main.rs"
+
+[[bin]]
+name = "lizi-learn-worker"
+path = "src/bin/lizi-learn-worker.rs"
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+ring = "0.17.14"
+rquickjs = { version = "=0.10.0", default-features = false }
+lizi-context = { path = "../lizi-context" }
+lizi-llm = { path = "../lizi-llm" }
+lizi-protocol = { path = "../lizi-protocol" }
+lizi-runtime = { path = "../lizi-runtime" }
+lizi-sandbox = { path = "../lizi-sandbox" }
+lizi-store = { path = "../lizi-store" }
+lizi-tools = { path = "../lizi-tools" }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Threading", "Win32_Networking_WinSock"] }

@@ -50,6 +50,7 @@ impl TestWorkspace {
             active_runs: Arc::new(Mutex::new(HashMap::new())),
             processes: Arc::new(ProcessManager::new()),
             mcp_pool: Arc::new(AsyncMutex::new(McpPool::default())),
+            pilot: Arc::new(Mutex::new(crate::routes::pilot::PilotState::default())),
         }
     }
 }

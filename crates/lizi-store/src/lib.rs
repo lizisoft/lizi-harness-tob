@@ -205,6 +205,56 @@ impl Default for HarnessConfig {
                     visible_models: vec![],
                 },
                 ModelProfile {
+                    id: "dashscope".into(),
+                    label: "阿里云百炼 (Qwen)".into(),
+                    provider: "openai".into(),
+                    api_base: "https://dashscope.aliyuncs.com/compatible-mode/v1".into(),
+                    api_key: "".into(),
+                    model: "".into(),
+                    available_models: vec![],
+                    visible_models: vec![],
+                },
+                ModelProfile {
+                    id: "volcengine".into(),
+                    label: "火山引擎（豆包 / 方舟）".into(),
+                    provider: "openai".into(),
+                    api_base: "https://ark.cn-beijing.volces.com/api/v3".into(),
+                    api_key: "".into(),
+                    model: "".into(),
+                    available_models: vec![],
+                    visible_models: vec![],
+                },
+                ModelProfile {
+                    id: "siliconflow".into(),
+                    label: "硅基流动（SiliconFlow）".into(),
+                    provider: "openai".into(),
+                    api_base: "https://api.siliconflow.cn/v1".into(),
+                    api_key: "".into(),
+                    model: "".into(),
+                    available_models: vec![],
+                    visible_models: vec![],
+                },
+                ModelProfile {
+                    id: "moonshot".into(),
+                    label: "月之暗面（Kimi）".into(),
+                    provider: "openai".into(),
+                    api_base: "https://api.moonshot.cn/v1".into(),
+                    api_key: "".into(),
+                    model: "".into(),
+                    available_models: vec![],
+                    visible_models: vec![],
+                },
+                ModelProfile {
+                    id: "zhipu".into(),
+                    label: "智谱 AI（GLM）".into(),
+                    provider: "openai".into(),
+                    api_base: "https://open.bigmodel.cn/api/paas/v4".into(),
+                    api_key: "".into(),
+                    model: "".into(),
+                    available_models: vec![],
+                    visible_models: vec![],
+                },
+                ModelProfile {
                     id: "openai".into(),
                     label: "OpenAI".into(),
                     provider: "openai".into(),
@@ -229,16 +279,6 @@ impl Default for HarnessConfig {
                     label: "Google Gemini".into(),
                     provider: "openai".into(),
                     api_base: "https://generativelanguage.googleapis.com/v1beta/openai".into(),
-                    api_key: "".into(),
-                    model: "".into(),
-                    available_models: vec![],
-                    visible_models: vec![],
-                },
-                ModelProfile {
-                    id: "dashscope".into(),
-                    label: "阿里云百炼 (Qwen)".into(),
-                    provider: "openai".into(),
-                    api_base: "https://dashscope.aliyuncs.com/compatible-mode/v1".into(),
                     api_key: "".into(),
                     model: "".into(),
                     available_models: vec![],
@@ -307,6 +347,24 @@ impl HarnessConfig {
         ];
 
         let defaults = HarnessConfig::default();
+        for default in &defaults.profiles {
+            if !self.profiles.iter().any(|p| p.id == default.id) {
+                self.profiles.push(default.clone());
+            }
+        }
+        // Keep custom profiles together with local providers, preserving their relative order.
+        let custom_rank = defaults
+            .profiles
+            .iter()
+            .position(|p| p.id == "ollama")
+            .unwrap_or(defaults.profiles.len());
+        self.profiles.sort_by_key(|p| {
+            defaults
+                .profiles
+                .iter()
+                .position(|d| d.id == p.id)
+                .unwrap_or(custom_rank)
+        });
         for p in &mut self.profiles {
             if let Some(d) = defaults.profiles.iter().find(|dp| dp.id == p.id) {
                 // Upgrade outdated hardcoded model tags/descriptions in built-in labels
@@ -1118,6 +1176,85 @@ mod tests {
             ds.available_models,
             vec!["deepseek-flash", "deepseek-v4-pro"]
         );
+    }
+
+    #[test]
+    fn hydrate_defaults_adds_chinese_providers_in_order_and_preserves_user_profiles() {
+        let mut cfg = HarnessConfig::default();
+        let added = [
+            ("volcengine", "https://ark.cn-beijing.volces.com/api/v3"),
+            ("siliconflow", "https://api.siliconflow.cn/v1"),
+            ("moonshot", "https://api.moonshot.cn/v1"),
+            ("zhipu", "https://open.bigmodel.cn/api/paas/v4"),
+        ];
+        cfg.profiles
+            .retain(|p| !added.iter().any(|(id, _)| p.id == *id));
+        cfg.profiles.reverse();
+
+        let deepseek = cfg
+            .profiles
+            .iter_mut()
+            .find(|p| p.id == "deepseek")
+            .unwrap();
+        deepseek.api_base = "https://example.invalid/deepseek/v1".into();
+        deepseek.api_key = "test-key".into();
+        deepseek.model = "user-model".into();
+        deepseek.available_models = vec!["user-model".into()];
+        deepseek.visible_models = vec!["user-model".into()];
+        let original_deepseek = serde_json::to_value(deepseek).unwrap();
+
+        let custom = ModelProfile {
+            id: "custom-provider".into(),
+            label: "Custom".into(),
+            provider: "openai".into(),
+            api_base: "https://example.invalid/v1".into(),
+            api_key: "custom-test-key".into(),
+            model: "custom-model".into(),
+            available_models: vec!["custom-model".into()],
+            visible_models: vec!["custom-model".into()],
+        };
+        let original_custom = serde_json::to_value(&custom).unwrap();
+        cfg.active_profile_id = custom.id.clone();
+        cfg.profiles.push(custom);
+
+        cfg.hydrate_defaults();
+        let ids: Vec<_> = cfg.profiles.iter().map(|p| p.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            vec![
+                "deepseek",
+                "dashscope",
+                "volcengine",
+                "siliconflow",
+                "moonshot",
+                "zhipu",
+                "openai",
+                "anthropic",
+                "gemini",
+                "openrouter",
+                "ollama",
+                "custom-provider",
+                "mock"
+            ]
+        );
+        for (id, api_base) in added {
+            let profile = cfg.profiles.iter().find(|p| p.id == id).unwrap();
+            assert_eq!(profile.provider, "openai");
+            assert_eq!(profile.api_base, api_base);
+            assert!(profile.api_key.is_empty());
+            assert!(profile.model.is_empty());
+        }
+        let deepseek = cfg.profiles.iter().find(|p| p.id == "deepseek").unwrap();
+        assert_eq!(serde_json::to_value(deepseek).unwrap(), original_deepseek);
+        assert_eq!(cfg.active_profile_id, "custom-provider");
+        assert_eq!(
+            serde_json::to_value(cfg.active_profile()).unwrap(),
+            original_custom
+        );
+
+        let hydrated = serde_json::to_value(&cfg).unwrap();
+        cfg.hydrate_defaults();
+        assert_eq!(serde_json::to_value(&cfg).unwrap(), hydrated);
     }
 }
 

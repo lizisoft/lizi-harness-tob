@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>栗子企业工作台 — 报价复核</title>
+  <title>栗子企业工作台</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='6' y1='6' x2='26' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23E89048'/%3E%3Cstop offset='55%25' stop-color='%23C25D28'/%3E%3Cstop offset='100%25' stop-color='%238C3B16'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='16' y1='21' x2='16' y2='27' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23FBE7CE'/%3E%3Cstop offset='100%25' stop-color='%23E8C39E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23FFF7EE'/%3E%3Cg transform='translate(2.4,2) scale(0.85)'%3E%3Cpath d='M16 4.6C17.6 6.8 26.6 11.4 26.6 18.8C26.6 24.4 22.4 27.6 16 27.6C9.6 27.6 5.4 24.4 5.4 18.8C5.4 11.4 14.4 6.8 16 4.6Z' fill='url(%23s)'/%3E%3Cpath d='M11.6 11.6C9.8 13.7 8.9 16 9 18.3' fill='none' stroke='%23FFF6EB' stroke-opacity='0.5' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M10.1 23.8C11.8 22.1 13.8 21.4 16 21.4C18.2 21.4 20.2 22.1 21.9 23.8C20.4 25.5 18.4 26.4 16 26.4C13.6 26.4 11.6 25.5 10.1 23.8Z' fill='url(%23b)'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -32,6 +32,7 @@
             </svg>
           </span>
           <span class="brand-name">栗子</span>
+          <span class="brand-edition">企业版</span>
         </div>
         <button id="btnCollapseSidebar" class="icon-btn" title="收起侧边栏">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
@@ -42,6 +43,9 @@
         <button id="btnNewChat" class="nav-item primary-nav">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span>新对话</span>
+        </button>
+        <button type="button" id="btnOpenPilot" class="nav-item pilot-nav" title="工作接手">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h6l2 2h8v11H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><path d="m8 14 3 3 5-5"/></svg><span>工作接手</span><span id="pilotNavBadge" class="pilot-nav-badge hidden"></span>
         </button>
         <button id="btnShowArchived" class="nav-item">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
@@ -129,6 +133,7 @@
           <span id="chatTitle" class="chat-title">新对话</span>
         </div>
         <div class="mh-right">
+          <button id="btnPilotHeader" type="button" class="ghost-chip pilot-header-button" title="工作接手" aria-label="工作接手"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h6l2 2h8v11H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><path d="m8 14 3 3 5-5"/></svg><span>工作接手</span></button>
           <button id="btnProjectTools" type="button" class="ghost-chip hidden" title="页面验收与并行开发" aria-label="项目工具">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="17" rx="3"/><path d="M3 8h18M9 14l2 2 4-5"/></svg>
             <span>项目工具</span>
@@ -150,6 +155,12 @@
         <div id="cpPopoverList" class="cp-pop-list"></div>
       </div>
 
+      <div class="pilot-home" id="pilotHomeBanner">
+        <div class="pilot-home-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6l2 2h8v11H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><path d="m8 14 3 3 5-5"/></svg></div>
+        <div class="pilot-home-copy"><strong>把重复的表格工作交给栗子</strong><span id="pilotHomeNote">从已有的文件里发现重复工作，先试做，再接手。</span></div>
+        <button type="button" id="btnPilotHome" class="btn-solid">工作接手 <span aria-hidden="true">→</span></button>
+      </div>
+
       <!-- Conversation Feed -->
       <div id="timeline" class="timeline"></div>
       <template id="modelOnboardingTemplate">
@@ -168,22 +179,45 @@
               <div class="model-onboarding-field">
                 <label for="onboardingProvider">服务商</label>
                 <select id="onboardingProvider">
-                  <option value="deepseek">DeepSeek</option>
-                  <option value="openai">OpenAI</option>
-                  <option value="anthropic">Claude</option>
-                  <option value="gemini">Gemini</option>
-                  <option value="dashscope">阿里云百炼</option>
-                  <option value="openrouter">OpenRouter</option>
-                  <option value="ollama">本地 Ollama</option>
+                  <optgroup label="国内直连">
+                    <option value="deepseek">DeepSeek</option>
+                    <option value="dashscope">阿里云百炼</option>
+                    <option value="volcengine">火山引擎（豆包 / 方舟）</option>
+                    <option value="siliconflow">硅基流动（SiliconFlow）</option>
+                    <option value="moonshot">月之暗面（Kimi）</option>
+                    <option value="zhipu">智谱 AI（GLM）</option>
+                  </optgroup>
+                  <optgroup label="海外主力">
+                    <option value="openai">OpenAI</option>
+                    <option value="anthropic">Claude</option>
+                    <option value="gemini">Gemini</option>
+                    <option value="openrouter">OpenRouter</option>
+                  </optgroup>
+                  <optgroup label="自定义 / 本地">
+                    <option value="custom_compatible">自定义兼容接口</option>
+                    <option value="ollama">本地 Ollama</option>
+                  </optgroup>
                 </select>
               </div>
               <div class="model-onboarding-field" data-field="key">
                 <label for="onboardingKey">访问密钥</label>
                 <input type="password" id="onboardingKey" placeholder="粘贴访问密钥" autocomplete="off" spellcheck="false" aria-describedby="onboardingHint" />
               </div>
+              <div class="model-onboarding-field hidden" data-field="base">
+                <label for="onboardingBase">Base URL / API 地址</label>
+                <input type="url" id="onboardingBase" placeholder="https://example.com/v1" autocomplete="off" spellcheck="false" />
+              </div>
               <div class="model-onboarding-field hidden" data-field="model">
                 <label for="onboardingModel">使用模型</label>
                 <select id="onboardingModel"></select>
+              </div>
+              <div class="model-onboarding-field hidden" data-field="manual">
+                <label for="onboardingManualModel">模型 ID（可手动填写）</label>
+                <div class="model-onboarding-manual-row">
+                  <input id="onboardingManualModel" list="onboardingModelOptions" placeholder="填写或选择模型 ID" autocomplete="off" spellcheck="false" />
+                  <button type="submit" class="btn-outline" id="onboardingFetchModels">获取列表</button>
+                </div>
+                <datalist id="onboardingModelOptions"></datalist>
               </div>
             </div>
             <div id="onboardingHint" class="model-onboarding-hint"></div>
@@ -681,6 +715,36 @@
       </div>
       <div id="gitDrawerBody" class="drawer-body"></div>
     </aside>
+  </div>
+
+  <div id="pilotPanel" class="modal-backdrop pilot-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pilotHeading">
+    <section class="pilot-dialog">
+      <header class="pilot-head">
+        <div><h2 id="pilotHeading">工作接手</h2><p>发现重复工作，试做给你看，确认后持续处理。</p></div>
+        <button type="button" id="pilotClose" class="icon-btn" aria-label="关闭工作接手" title="关闭"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="pilot-scroll">
+        <section class="pilot-flow" aria-label="接手进度">
+          <span data-pilot-step="discover"><i>1</i>发现工作</span><span data-pilot-step="preview"><i>2</i>查看试做</span><span data-pilot-step="active"><i>3</i>持续接手</span>
+        </section>
+        <div class="pilot-scope">
+          <div class="pilot-scope-info"><div class="pilot-caption">当前文件夹</div><strong id="pilotProject">尚未选择文件夹</strong><div id="pilotProjectPath" class="pilot-path"></div></div>
+          <div class="pilot-project-actions"><label class="pilot-select-label" for="pilotProjectSelect">已有项目</label><select id="pilotProjectSelect" aria-label="选择已有项目"><option value="">选择已有项目</option></select><button id="pilotPickFolder" class="btn-outline" type="button">选择文件夹</button></div>
+        </div>
+        <div id="pilotStatus" class="pilot-status" role="status" aria-live="polite"><div><span id="pilotStatusLabel" class="pilot-status-label">尚未开启</span><span id="pilotScan" class="pilot-scan"></span></div><div id="pilotMessage">选择一个包含历史材料和成品的工作文件夹。</div></div>
+        <div id="pilotPreview" class="pilot-section hidden"></div>
+        <div id="pilotReceipts" class="pilot-section hidden"></div>
+        <div id="pilotCandidate" class="pilot-section hidden"></div>
+        <div id="pilotWarnings" class="pilot-warnings hidden" role="alert"></div>
+        <section id="pilotSetup" class="pilot-setup">
+          <h3>先从本地发现工作</h3>
+          <p>仅观察此文件夹首层的 CSV、TSV 文件。你确认试做前，文件内容不会发送给模型。关闭此面板可以继续观察，切换项目或刷新页面会结束授权。</p>
+          <label class="pilot-consent"><input id="pilotConsent" type="checkbox"/><span>我允许栗子在当前文件夹内查找重复的表格工作。</span></label>
+        </section>
+        <div id="pilotModelNotice" class="pilot-model-notice hidden"><div><strong>需要已连接的模型</strong><p>试做使用企业版模型管理中选择的接口。连接后可回到当前观察。</p></div><button id="pilotModelSettings" type="button" class="btn-outline">打开模型管理</button></div>
+      </div>
+      <footer class="pilot-foot"><span id="pilotFootNote">授权范围为当前文件夹，可随时暂停。</span><div class="pilot-foot-actions"><button type="button" id="pilotPause" class="btn-outline hidden">暂停接手</button><button type="button" id="pilotStart" class="btn-solid" disabled>开启观察</button><button type="button" id="pilotDismiss" class="btn-outline hidden">忽略发现</button><button type="button" id="pilotTry" class="btn-solid hidden">查看试做</button><button type="button" id="pilotAccept" class="btn-solid hidden">确认接手</button></div></footer>
+    </section>
   </div>
 
   <div id="toast" class="toast hidden"></div>

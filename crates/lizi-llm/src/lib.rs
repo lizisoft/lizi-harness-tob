@@ -9,7 +9,7 @@ use retry::{is_event_stream, send_request, AttemptError, Retry, SseBuffer, SseDa
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 mod capabilities;
 mod completion_guard;
@@ -24,6 +24,32 @@ pub use capabilities::{
 pub use responses::OpenAiResponsesProvider;
 #[cfg(test)]
 mod retry_tests;
+
+const NORMAL_MODEL_TIMEOUT: Duration = Duration::from_secs(180);
+const LOCAL_LEARNING_TIMEOUT: Duration = Duration::from_secs(900);
+
+tokio::task_local! {
+    static LEARNING_REQUEST: ();
+}
+
+/// Only the enterprise learning coordinator scopes an inference this way.
+/// Each provider independently limits the extended deadline to a loopback API.
+pub async fn with_learning_request<F: std::future::Future>(request: F) -> F::Output {
+    LEARNING_REQUEST.scope((), request).await
+}
+
+#[cfg(test)]
+#[test]
+fn learning_deadline_is_limited_to_exact_loopback_hosts() {
+    for base in ["http://127.0.0.1:8010/v1", "http://localhost:8010/v1", "http://[::1]:8010/v1"] {
+        let provider = OpenAiCompatProvider::new(base, "synthetic", "synthetic-model");
+        assert_eq!(provider.learning_request_timeout(), LOCAL_LEARNING_TIMEOUT);
+    }
+    for base in ["https://api.example.com/v1", "https://localhost.example.com/v1", "http://127.0.0.1@api.example.com/v1", "http://192.168.1.1:8010/v1"] {
+        let provider = OpenAiCompatProvider::new(base, "synthetic", "synthetic-model");
+        assert_eq!(provider.learning_request_timeout(), NORMAL_MODEL_TIMEOUT);
+    }
+}
 
 fn shared_http_client() -> &'static Client {
     static CLIENT: OnceLock<Client> = OnceLock::new();
@@ -55,6 +81,10 @@ pub struct LlmCompletion {
 pub trait LlmProvider: Send + Sync {
     fn provider_name(&self) -> &str;
     fn model_name(&self) -> &str;
+    /// Deadline available to the scoped enterprise learning inference.
+    fn learning_request_timeout(&self) -> Duration {
+        NORMAL_MODEL_TIMEOUT
+    }
     fn capabilities(&self) -> ModelCapabilities {
         model_capabilities(self.provider_name(), "", self.model_name())
     }
@@ -553,6 +583,17 @@ impl LlmProvider for OpenAiCompatProvider {
         &self.model
     }
 
+    fn learning_request_timeout(&self) -> Duration {
+        if reqwest::Url::parse(&self.api_base).is_ok_and(|url| {
+            matches!(url.scheme(), "http" | "https")
+                && matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]" | "::1"))
+        }) {
+            LOCAL_LEARNING_TIMEOUT
+        } else {
+            NORMAL_MODEL_TIMEOUT
+        }
+    }
+
     fn capabilities(&self) -> ModelCapabilities {
         self.capabilities.clone()
     }
@@ -566,7 +607,9 @@ impl LlmProvider for OpenAiCompatProvider {
         on_reasoning_delta: &mut (dyn for<'a> FnMut(&'a str) + Send),
     ) -> Result<LlmCompletion> {
         self.capabilities.validate_input(ctx, tools)?;
-        {
+        let local_learning = LEARNING_REQUEST.try_with(|_| ()).is_ok()
+            && self.learning_request_timeout() == LOCAL_LEARNING_TIMEOUT;
+        if !local_learning {
             let guard = self.responses_fallback.lock().await;
             if let Some(native) = guard.as_ref() {
                 return native
@@ -653,7 +696,11 @@ impl LlmProvider for OpenAiCompatProvider {
 
         let has_tools = !tools.is_empty();
         let has_reasoning_effort = body.get("reasoning_effort").is_some();
-        let mut retry = Retry::new();
+        let mut retry = if local_learning {
+            Retry::single(LOCAL_LEARNING_TIMEOUT)
+        } else {
+            Retry::new()
+        };
         loop {
             let request = self
                 .client
@@ -688,7 +735,7 @@ impl LlmProvider for OpenAiCompatProvider {
                 }
                 Ok(None) => continue,
                 Err(err)
-                    if should_upgrade_to_responses(&err, has_tools, has_reasoning_effort) =>
+                    if !local_learning && should_upgrade_to_responses(&err, has_tools, has_reasoning_effort) =>
                 {
                     let native = OpenAiResponsesProvider::new(&self.api_base, &self.api_key, &eff_model)
                         .with_capabilities(self.capabilities.clone())
@@ -1590,7 +1637,7 @@ impl LlmProvider for MockProvider {
         } else {
             (
                 format!(
-                    "当前处于「内置离线 Mock 演示模式」，收到了你的消息：“{}”。\n\n要接入真实大模型，请点击右上角 **模型与 API Key**，在左侧选择真实平台（如 DeepSeek / OpenAI / Anthropic）并保存。",
+                    "当前处于「离线体验模式」（尚未连接真实大模型），收到了你的消息：“{}”。\n\n要接入真实大模型，请点击左下角 **设置 → 模型管理**，或直接点击输入框右下角的 **离线体验** 选择「管理模型」，选好平台并填入密钥保存即可。",
                     prompt
                 ),
                 vec![],
@@ -1635,6 +1682,36 @@ impl LlmProvider for MockProvider {
 mod tests {
     use super::*;
     use lizi_protocol::ImageAttachment;
+
+    #[tokio::test]
+    async fn mock_chat_explains_offline_mode_and_model_management() {
+        let ctx = CompiledContext {
+            immutable_prefix: "You are Lizi.".into(),
+            prefix_hash: "0123456789abcdef".into(),
+            messages: vec![Message::user("你好")],
+            estimated_tokens: 10,
+        };
+        let provider = MockProvider::new("mock");
+        let mut streamed = String::new();
+        let completion = provider
+            .complete(
+                &ctx,
+                &[],
+                &CompletionOptions {
+                    reasoning_effort: ReasoningEffort::Off,
+                },
+                &mut |delta| streamed.push_str(delta),
+                &mut |_| {},
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            completion.content,
+            "当前处于「离线体验模式」（尚未连接真实大模型），收到了你的消息：“你好”。\n\n要接入真实大模型，请点击左下角 **设置 → 模型管理**，或直接点击输入框右下角的 **离线体验** 选择「管理模型」，选好平台并填入密钥保存即可。"
+        );
+        assert_eq!(streamed, completion.content);
+        assert!(completion.tool_calls.is_empty());
+    }
 
     fn sample_multimodal_ctx() -> CompiledContext {
         let img1 = ImageAttachment {

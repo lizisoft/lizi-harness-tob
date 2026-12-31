@@ -198,6 +198,7 @@ pub(crate) struct AppState {
     pub(crate) mcp_pool: Arc<AsyncMutex<McpPool>>,
     pub(crate) jobs: Arc<crate::jobs::JobStore>,
     pub(crate) channels: crate::channels::ChannelStore,
+    pub(crate) pilot: Arc<Mutex<crate::routes::pilot::PilotState>>,
 }
 
 impl AppState {
@@ -269,6 +270,7 @@ impl AppState {
             active_runs: Arc::new(Mutex::new(HashMap::new())),
             processes: Arc::new(ProcessManager::new()),
             mcp_pool: Arc::new(AsyncMutex::new(McpPool::default())),
+            pilot: Arc::new(Mutex::new(crate::routes::pilot::PilotState::default())),
         }
     }
 
