@@ -1,5 +1,7 @@
 # 多店铺询盘学习核心一期开发验收清单
 
+本文记录一期命令行盲测。当前桌面版和源码构建方式见[项目首页](../README.md)。
+
 ## 目标与端到端验收
 
 以 `lizi-runtime` 调用真实大模型，读取两组多店铺、多来源的历史询盘输入及其示例成品，分析任务结构和业务规则，自主生成可执行程序。随后输入五组未见数据，逐组实际执行并保存成品；以真实 Diff 核验差异。模型只针对一个尚未解决的真实业务歧义向用户提问，收到明确确认后固化技能，支持新数据复用。遇到格式漂移时由 Harness 隔离、自修，并回归历史样例。一期核心已实现，以下为验收要求及本轮执行记录。
@@ -8,7 +10,7 @@
 
 1. **盲测与证据隔离。** 当天人工参考成品必须物理隔离，模型、输入目录、执行沙箱均不可读取。对每一组，先保存当日首次试做产物并持久记录 SHA-256 封印，才允许仅评测侧引入当天参考，由独立评分程序判定差异。未完成当日验收或业务确认不得推进，未来各日仍须隔离。首次结果、修复后结果分开留存，修复不得回填首次结果。无真实客户时允许独立构造盲题并注明来源，不得冒充真实客户资料或人工参考。
 2. **受控推理与执行。** 模型推理通道是唯一允许的受控服务连接，生成程序只能使用预置运行时和内置能力，在断网的 `OsNative` SandboxBackend 下执行。实际测试越界访问、联网、超时，必须阻止并记录；禁止下载依赖。沙箱无法建立或运行异常时关闭执行并标记失败，禁止降级为不受隔离的执行方式。
-3. **一期范围与阶段门槛。** 清理旧规则，仅实现学习、执行、评分、歧义确认、技能固化、复用和修复回归的核心能力。本轮无 Windows 采集、文件观察或前端。提交真实指标、未通过项和卡点，由用户复核后才进入第二步。
+3. **一期范围与阶段门槛。** 清理旧规则，仅实现学习、执行、评分、歧义确认、技能固化、复用和修复回归的核心能力。验收范围为一期命令行核心。
 4. **复用契约与回归。** 每次复用先验证输入结构和业务逻辑契约，遇到未知列、缺字段或异常时必须显式报告，不得静默产生错误成品。格式漂移先在隔离副本修复，历史样例回归通过后才能采用；业务规则不明时须人工确认。
 
 ## 每次验收必留证据
@@ -17,7 +19,7 @@
 
 ## 一期实测结果
 
-在 Windows GNU 工具链下，先执行 `cargo fetch --locked` 准备编译依赖，再通过 `scripts/build-learning.ps1` 离线锁定构建，生成 `dist/learning/lizi-learn.exe` 和 `dist/learning/lizi-learn-worker.exe`。正常使用从独立空运行目录开始，依次执行 `probe → train → trial`，每组先核验封印标记，再允许 `compare`。如出现真实业务歧义，通过 `answer` 传入用户答复。完成五组及批准后可 `reuse`。本轮技能版本为 `v0004`，尚无桌面、文件夹观察和产品前端。
+本次验收通过命令行运行。每批保存首次试做封印后再引入参考；业务歧义由用户确认。五组验收通过后，批准的技能版本为 v0004。
 
 验收使用独立出题 Agent 编制的仿真盲题及参考，用户确认了唯一业务口径，并无真实客户或纯人工制作的参考成品。真实客户表现和通用成功率仍待验证。
 
@@ -37,17 +39,4 @@
 
 主流程经 LiziRuntime 调用 Codex CLI `gpt-6.2-sol` 共 5 次，原始输入 91,388 tokens（含缓存 49,664），输出 14,440 tokens（含推理），模型耗时合计 311.824s。真实费用未披露。按 [Codex Standard 参考价](https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business) 估算为 5.82036 credits。另有独立故障验收 2 次调用估算 1.42865 credits，先前孤立的 PONG 连通性检查估算 0.20379 credits。这些数字不含开发阶段用量。
 
-### 只读复验
-
-```powershell
-.\dist\learning\lizi-learn.exe status --run outputs/core-live04
-python -I -B -X utf8 scripts/report-learning-run.py --run outputs/core-live04 --timing outputs/acceptance/core/timing.jsonl
-```
-
-两条命令只读取保存的运行状态与验收证据，不触发模型或计费。结果索引如下。
-
-- `outputs/acceptance/core/phase1-metrics.json`
-- `outputs/acceptance/core/independent-readback.json`
-- `outputs/acceptance/core/negative-verification.json`
-- `outputs/acceptance/core/release-replay.json`
-- `outputs/core-live04`
+原始运行数据和逐次证据存放在当时的验收工作区。公开仓库提供[报告脚本](../scripts/report-learning-run.py)，供持有原始记录的验收人员复核。

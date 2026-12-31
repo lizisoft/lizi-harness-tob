@@ -24,7 +24,7 @@ python -I -B -X utf8 evals/practical.py --bin dist/lizi.exe --live --allow-model
 
 ## 本机验证
 
-使用 Python 3.10 或更高版本。无需 API Key、Python 第三方包或网络服务。命令中的 `dist/lizi.exe` 应为支持 `--autonomy basic|adaptive` 的 3.0 版程序。也可以指定仍支持这些参数的 2.1 版二进制，对照同一套任务和评分器所得的成绩。
+使用 Python 3.10 或更高版本。无需 API Key、Python 第三方包或网络服务。命令中的 `dist/lizi.exe` 应为支持 `--autonomy basic|adaptive` 的 3.0 版程序。
 
 ```powershell
 python -I -B -X utf8 scripts/verify-evals.py --self-test
